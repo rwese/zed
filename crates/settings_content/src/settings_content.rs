@@ -550,6 +550,10 @@ pub struct DebuggerSettingsContent {
     ///
     /// Default: line
     pub stepping_granularity: Option<SteppingGranularity>,
+    /// Whether to move the cursor to the current debugger location when stepping.
+    ///
+    /// Default: true
+    pub move_cursor_to_debugger_location: Option<bool>,
     /// Whether the breakpoints should be reused across Zed sessions.
     ///
     /// Default: true

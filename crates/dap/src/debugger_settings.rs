@@ -7,6 +7,10 @@ pub struct DebuggerSettings {
     ///
     /// Default: line
     pub stepping_granularity: SteppingGranularity,
+    /// Whether to move the cursor to the current debugger location when stepping.
+    ///
+    /// Default: true
+    pub move_cursor_to_debugger_location: bool,
     /// Whether the breakpoints should be reused across Zed sessions.
     ///
     /// Default: true
@@ -40,6 +44,7 @@ impl Settings for DebuggerSettings {
             stepping_granularity: dap_granularity_from_settings(
                 content.stepping_granularity.unwrap(),
             ),
+            move_cursor_to_debugger_location: content.move_cursor_to_debugger_location.unwrap(),
             save_breakpoints: content.save_breakpoints.unwrap(),
             button: content.button.unwrap(),
             timeout: content.timeout.unwrap(),

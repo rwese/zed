@@ -5299,6 +5299,7 @@ Visit [the Configuration page](../ai/configuration.md) under the AI section to l
 {
   "debugger": {
     "stepping_granularity": "line",
+    "move_cursor_to_debugger_location": true,
     "save_breakpoints": true,
     "dock": "bottom",
     "button": true

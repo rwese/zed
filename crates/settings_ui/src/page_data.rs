@@ -6003,7 +6003,7 @@ fn panels_page() -> SettingsPage {
 }
 
 fn debugger_page() -> SettingsPage {
-    fn general_section() -> [SettingsPageItem; 6] {
+    fn general_section() -> [SettingsPageItem; 7] {
         [
             SettingsPageItem::SectionHeader("General"),
             SettingsPageItem::SettingItem(SettingItem {
@@ -6023,6 +6023,28 @@ fn debugger_page() -> SettingsPage {
                             .debugger
                             .get_or_insert_default()
                             .stepping_granularity = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: "Move Cursor To Debugger Location",
+                description: "Whether to move the cursor to the current debugger location when stepping.",
+                field: Box::new(SettingField {
+                    json_path: Some("debugger.move_cursor_to_debugger_location"),
+                    pick: |settings_content| {
+                        settings_content
+                            .debugger
+                            .as_ref()?
+                            .move_cursor_to_debugger_location
+                            .as_ref()
+                    },
+                    write: |settings_content, value| {
+                        settings_content
+                            .debugger
+                            .get_or_insert_default()
+                            .move_cursor_to_debugger_location = value;
                     },
                 }),
                 metadata: None,
