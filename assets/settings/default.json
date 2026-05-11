@@ -2633,6 +2633,7 @@
   "agent_servers": {},
   "debugger": {
     "stepping_granularity": "line",
+    "move_cursor_to_debugger_location": true,
     "save_breakpoints": true,
     "timeout": 2000,
     "dock": "bottom",

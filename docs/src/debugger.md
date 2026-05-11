@@ -177,6 +177,7 @@ The settings for the debugger are grouped under the `debugger` key in `settings.
 
 - `dock`: Determines the position of the debug panel in the UI.
 - `stepping_granularity`: Determines the stepping granularity.
+- `move_cursor_to_debugger_location`: Whether to move the cursor to the current debugger location when stepping.
 - `save_breakpoints`: Whether the breakpoints should be reused across Zed sessions.
 - `button`: Whether to show the debug button in the status bar.
 - `timeout`: Time in milliseconds until timeout error when connecting to a TCP debug adapter.
@@ -240,6 +241,16 @@ The settings for the debugger are grouped under the `debugger` key in `settings.
   }
 }
 ```
+
+### Move Cursor To Debugger Location
+
+- Description: Whether to move the cursor to the current debugger location when stepping.
+- Default: `true`
+- Setting: `debugger.move_cursor_to_debugger_location`
+
+**Options**
+
+`boolean` values
 
 ### Save Breakpoints
 

@@ -124,7 +124,7 @@ use code_context_menus::{
 use code_lens::CodeLensState;
 use collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use convert_case::{Case, Casing};
-use dap::TelemetrySpawnLocation;
+use dap::{debugger_settings::DebuggerSettings, TelemetrySpawnLocation};
 use display_map::*;
 use document_colors::LspColorData;
 use edit_prediction_types::{
@@ -15903,6 +15903,86 @@ impl Editor {
         }
     }
 
+    /// Returns the project path for the editor's buffer, if any buffer is
+    /// opened in the editor.
+    pub fn project_path(&self, cx: &App) -> Option<ProjectPath> {
+        if let Some(buffer) = self.buffer.read(cx).as_singleton() {
+            buffer.read(cx).project_path(cx)
+        } else {
+            None
+        }
+    }
+
+    // Returns true if the editor handled a go-to-line request
+    pub fn go_to_active_debug_line(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        maybe!({
+            let breakpoint_store = self.breakpoint_store.as_ref()?;
+            let move_cursor_to_debugger_location =
+                DebuggerSettings::get_global(cx).move_cursor_to_debugger_location;
+
+            let Some(active_stack_frame) = breakpoint_store.read(cx).active_position().cloned()
+            else {
+                self.clear_row_highlights::<ActiveDebugLine>();
+                return None;
+            };
+
+            let position = active_stack_frame.position;
+            let buffer_id = position.buffer_id?;
+            let snapshot = self
+                .project
+                .as_ref()?
+                .read(cx)
+                .buffer_for_id(buffer_id, cx)?
+                .read(cx)
+                .snapshot();
+
+            let mut handled = false;
+            for (id, ExcerptRange { context, .. }) in
+                self.buffer.read(cx).excerpts_for_buffer(buffer_id, cx)
+            {
+                if context.start.cmp(&position, &snapshot).is_ge()
+                    || context.end.cmp(&position, &snapshot).is_lt()
+                {
+                    continue;
+                }
+                let snapshot = self.buffer.read(cx).snapshot(cx);
+                let multibuffer_anchor = snapshot.anchor_in_excerpt(id, position)?;
+
+                handled = true;
+                self.clear_row_highlights::<ActiveDebugLine>();
+                let highlight_color = cx.theme().colors().editor_debugger_active_line_background;
+                if move_cursor_to_debugger_location {
+                    self.go_to_line::<ActiveDebugLine>(
+                        multibuffer_anchor,
+                        Some(highlight_color),
+                        window,
+                        cx,
+                    );
+                } else {
+                    let display_snapshot = self.snapshot(window, cx).display_snapshot;
+                    let position = multibuffer_anchor.to_point(&display_snapshot.buffer_snapshot());
+                    let start = display_snapshot
+                        .buffer_snapshot()
+                        .clip_point(Point::new(position.row, 0), Bias::Left);
+                    let end = start + Point::new(1, 0);
+                    let start = display_snapshot.buffer_snapshot().anchor_before(start);
+                    let end = display_snapshot.buffer_snapshot().anchor_before(end);
+
+                    self.highlight_rows::<ActiveDebugLine>(
+                        start..end,
+                        highlight_color,
+                        Default::default(),
+                        cx,
+                    );
+                }
+
+                cx.notify();
+            }
+
+            handled.then_some(())
+        })
+        .is_some()
+    }
     pub fn copy_file_name_without_extension(
         &mut self,
         _: &CopyFileNameWithoutExtension,
